@@ -201,4 +201,16 @@ export default function addTriggers(dir: string = TUTERO_DIR, watcher: Watcher =
       },
     },
   });
+
+  // Every hour: the worktree place looks at every worktree it made (`spaces-worktrees.prune`), since it
+  // otherwise looks only when something happens, and nothing else asks it on this node. Its own rules, nothing
+  // more: a worktree goes once its team ended, its tree is clean and its work is on a remote; idle ones lose
+  // their `target`. Review worktrees made by hand are review@pr-reviews' to remove (abyme
+  // tutero-agents-worktree-prune; scripts/tutero-agents/README.md, Disk).
+  triggers.items.add({
+    name: "worktree-prune",
+    root: SCHOOLS,
+    on: { cron: "@hourly" },
+    run: { "spaces-worktrees": "prune", args: {} },
+  });
 }
