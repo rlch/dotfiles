@@ -15,6 +15,10 @@ export default {
   // As schools: squash-merged pull requests, --admin once Build and Vet and Schema Check pass (the
   // ruleset wants a review; its PRs merge without one).
   "MathGaps/tutoring": { mode: "pr", pr: { admin: true, ignore: ["CodeRabbit"] } },
+  // As tutoring: the curriculum subgraph and the Flux tree of 3.0 (a merge to infrastructure's main
+  // is the deploy). Squash-merged pull requests, --admin once their checks pass.
+  "MathGaps/curriculum": { mode: "pr", pr: { admin: true, ignore: ["CodeRabbit"] } },
+  "MathGaps/infrastructure": { mode: "pr", pr: { admin: true, ignore: ["CodeRabbit"] } },
   // A push to main is an apply (its CLAUDE.md, CI applies): squash-merged pull requests, applied
   // and planned to no changes from a laptop first (operator, 2026-11-04).
   "abyme-studio/iac": { mode: "pr" },
