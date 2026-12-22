@@ -59,3 +59,4 @@ dev/trading/.obsidian/themes/Catppuccin
 .config/fish/functions/modality.fish
 .config/abyme-tutero/triggers.ts
 .config/abyme/coding.ts
+.config/abyme/scorers.ts
