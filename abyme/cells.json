@@ -3,14 +3,20 @@
 {
   "cells": {
     // The code app, which leaves out the title bar and lsp. A line of init.ts (common's theme
-    // and vim, layout-panes, voice, load, town) stands whole in place of code's setup of it.
+    // and vim, layout-panes, load) stands whole in place of code's setup of it.
     "code": {},
     // Hetzner servers for node pools: its token is the login Keychain item abyme-hetzner, account
     // HCLOUD_TOKEN (the node-pools team, operator: "Yes, the team handles the token and the setup").
     "hetzner": { "sshKey": "rjm-macbook-pro" },
     // The tools code leaves out, and line review.
-    "tasks": {}, "ports": {}, "bevy-engine": {}, "search": {}, "problems": {}, "output": {},
-    "references": {}, "busy": {}, "openspec": {}, "context-map": {}, "review": {},
+    "tasks": {}, "ports": {}, "search": {}, "problems": {}, "output": {},
+    "references": {}, "busy": {}, "openspec": {}, "review": {},
+    // Off: abyme is only a coding profile for now, and their code is being deleted (operator,
+    // 2026-12-22). A line goes when its cell does.
+    "bevy-engine": false, "town": false, "learn": false, "learn-rules": false, "voice": false,
+    "dictation": false, "conversation": false, "mistral": false, "chat-completions": false,
+    "notebook": false, "context-map": false, "overlay": false,
+    "share": false, "factory": false, "jargon": false, "evals": false,
     // The colourschemes.
     "catppuccin": {}, "dracula": {}, "everforest": {}, "github-theme": {}, "gruvbox": {},
     "kanagawa": {}, "nord": {}, "one-dark": {}, "rose-pine": {}, "solarized": {}, "tokyo-night": {}

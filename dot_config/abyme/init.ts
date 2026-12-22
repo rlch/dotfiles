@@ -9,12 +9,7 @@ import terminal from "@abyme/terminal";
 import load from "@abyme/load";
 import agents from "@abyme/agents";
 import layoutPanes from "@abyme/layout-panes";
-import voice from "@abyme/voice";
-import mistral from "@abyme/mistral";
-import chatCompletions from "@abyme/chat-completions";
-import conversation from "@abyme/conversation";
 import tart from "@abyme/tart";
-import town from "@abyme/town";
 import webhooks from "@abyme/webhooks";
 import wm from "@abyme/wm";
 import warm from "@abyme/warm";
@@ -29,7 +24,6 @@ import bans from "./bans";
 import sync from "@abyme/sync";
 import records from "@abyme/records";
 import harness from "@abyme/harness";
-import evals from "@abyme/evals";
 import machines from "@abyme/machines";
 
 // abyme.server({ port: 4477, bind: ["127.0.0.1"] });
@@ -64,9 +58,6 @@ webhooks.setup({}, { secrets: { WEBHOOKS_KEY: abyme.env.ABYME_WEBHOOKS_KEY } });
 // Each new worktree of a repository whose .abyme/warm.ts opts in starts from a warm donor's build
 // output (abyme change warm-worktree-builds): its donor under ~/.local/state/abyme/warm, capped at 20 GB.
 warm.setup();
-// Agent town, bevy-ts's first game, in play mode as the `town` view (operator, 2026-10-23). Its engine
-// runs only while the view is open: about half a core and 700 MB.
-town.setup({ folder: "/Users/rjm/dev/agent-town" });
 // OmniWM, by its raw workspace names (operator, 2026-11-03): abyme.app's main window on 3 (⌥1), a
 // pinned repository's window on its own (⌥2 abyme, ⌥3 schools, ⌥4 dotfiles), any other on the first
 // free of 7-10 (⌥5-8). A claimed workspace is labelled with the repository's name in OmniWM's
@@ -93,24 +84,6 @@ layoutPanes.setup({
     "settings.list": { dock: "left", order: 90 },
   },
 });
-// The speech engine (about 1.4 GB) loads on the first dictation, not at start (operator, 2026-10-22).
-// Hearing is local, Whisper on the Mac (2026-11-04); Mistral speaks in the cloud (operator, 2026-10-22), and stays selectable for hearing. The key is in the keychain (abyme-mistral), never here.
-mistral.setup({}, { secrets: { MISTRAL_API_KEY: abyme.env.MISTRAL_API_KEY } });
-voice.setup({ preload: false, speaking: "mistral" });
-// The reply model is DeepSeek V4.1 Flash, thinking off (operator, 2026-11-03: conversation-review's benchmark). Its key is in the keychain (deepseek), never here.
-chatCompletions.setup({
-  models: {
-    "deepseek-flash": {
-      title: "DeepSeek V4.1 Flash",
-      provider: "DeepSeek",
-      base: "https://api.deepseek.com",
-      model: "deepseek-flash",
-      keychain: "deepseek",
-      body: { thinking: { type: "disabled" } },
-    },
-  },
-});
-conversation.setup({ voiceModel: "deepseek-flash" });
 // GPT-6.1 Sol on the harness, priced so the evals' score cap counts it (OpenAI's model page, read
 // 2026-11-10: $2 in, $0.10 cached, $10 out per million). Its key is schools-ts's QA curriculum key,
 // in the keychain (abyme-openai), never here (operator, 2026-11-10). Its window is cut to Flash's
@@ -130,9 +103,6 @@ harness.setup({
     },
   },
 });
-// Every closed item scored for kinds of failure by the scorers in scorers.ts beside this file (its
-// judge names Flash and GPT-6.1 Sol, operator, 2026-11-10), within the one weekly cap over them all.
-evals.setup({ score: true });
 // tart VMs: the VMs view and each VM's screen live (change vm-view); this Mac's alone.
 // golden-ui: ChatGPT, Claude, Godot, Unity Hub, Linear, Notion and Firefox, with the operator's
 // whole Firefox profile (its passwords, cookies and Google sessions) copied in, so agents sign in
