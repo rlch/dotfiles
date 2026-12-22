@@ -64,9 +64,6 @@ import plan from "@abyme/plan";
 import agentList from "@abyme/agent-list";
 import newTab from "@abyme/new-tab";
 import remote from "@abyme/remote";
-import voice from "@abyme/voice";
-import dictation from "@abyme/dictation";
-import conversation from "@abyme/conversation";
 import devices from "@abyme/devices";
 import push from "@abyme/push";
 import share from "@abyme/share";
@@ -163,10 +160,7 @@ plan.setup();
 agentList.setup();
 newTab.setup();
 remote.setup();
-// Voice, the phone (pairing, pushes, its share sheet), a browser for research, a daily nudge.
-voice.setup();
-dictation.setup();
-conversation.setup();
+// The phone (pairing, pushes, its share sheet), a browser for research, a daily nudge.
 devices.setup();
 push.setup();
 share.setup();
