@@ -1,7 +1,7 @@
 ---
 name: fix
-description: A small, ruled fix dispatched from a QA walk or a review — one loop at effort high. Pass model:opus for an ordinary fix; the default is Sonnet for a one-file change.
-model: sonnet
+description: A small, ruled fix dispatched from a QA walk or a review — one loop at effort high.
+model: opus
 effort: high
 ---
 
