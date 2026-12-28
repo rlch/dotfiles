@@ -39,3 +39,6 @@ dot_config/fish/functions/mini-mount.fish
 dot_config/fish/functions/mini-umount.fish
 dot_config/fish/functions/subflow.fish
 dot_local/bin/executable_inbox-zero
+
+# Local Paseo routing contains private account names and agent IDs.
+dot_local/share/abyme/*claude-*
