@@ -138,6 +138,14 @@ name = "HP 25x"
 displayUUID = "37D8832A-2D66-02CA-B9F7-8F30A301B230"
 name = "Built-in Retina Display"
 
+[[monitors.ranking]]
+displayUUID = "87A363EB-F382-410B-A2F7-237E8EA18C97"
+name = "L27e-40 (1)"
+
+[[monitors.ranking]]
+displayUUID = "AF61033B-D734-4184-B1ED-AC10B03FFE79"
+name = "L27e-40 (2)"
+
 [mouseWarp]
 constrainToArrangement = false
 enabled = true
@@ -1323,11 +1331,7 @@ layoutType = "niri"
 name = "1"
 
 [workspaces.monitorAssignment]
-type = "specificDisplay"
-
-[workspaces.monitorAssignment.output]
-displayUUID = "87A363EB-F382-410B-A2F7-237E8EA18C97"
-name = "L27e-40 (1)"
+type = "secondary"
 
 [[workspaces]]
 displayName = "comms"
@@ -1336,11 +1340,7 @@ layoutType = "niri"
 name = "2"
 
 [workspaces.monitorAssignment]
-type = "specificDisplay"
-
-[workspaces.monitorAssignment.output]
-displayUUID = "AF61033B-D734-4184-B1ED-AC10B03FFE79"
-name = "L27e-40 (2)"
+type = "tertiary"
 
 [[workspaces]]
 displayName = "abyme"
