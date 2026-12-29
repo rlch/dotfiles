@@ -27,7 +27,7 @@ invariants (stack, keymaps, multi-host, the init.ts parse-check). This skill hol
 3. `chezmoi apply` (or scoped: `chezmoi apply ~/.config/fish`).
 4. Reload the live process:
    - fish: `exec fish` (or a new pane).
-   - OmniWM: `chezmoi apply ~/.config/omniwm/settings.toml` (diff first, omniwm.md); it reloads
+   - OmniWM: `chezmoi apply ~/.config/omniwm/settings.luau` (diff first, omniwm.md); it reloads
      the file itself.
    - Karabiner: picks it up itself.
    - Ghostty: ⌘⇧, (keybinds need it).
@@ -54,7 +54,7 @@ already keeps it. A build artifact (`__pycache__`, a regenerated lockfile) goes 
 | `executable_foo`                 | `foo`, mode 755         | `dot_claude/executable_pretool.sh` |
 | `private_dot_foo`                | `~/.foo`, mode 600      | `private_dot_gitconfig` |
 | `symlink_foo.tmpl`               | a link to its content   | `dot_claude/skills/symlink_rjm.tmpl` |
-| `modify_foo.tmpl`                | `foo`, rewritten from the live copy | `dot_config/omniwm/modify_settings.toml.tmpl` |
+| `modify_foo.tmpl`                | `foo`, rewritten from the live copy | `dot_config/omniwm/modify_private_settings.luau.tmpl` |
 | `foo.tmpl`                       | a Go template, rendered | `.chezmoi.toml.tmpl` |
 | `run_onchange_*.sh.tmpl`         | runs when its hash changes | `.chezmoiscripts/run_onchange_install-packages.sh.tmpl` |
 
@@ -101,7 +101,7 @@ research the pattern and ship it.
 
 Read the one for the tool before touching it, beside this file:
 
-- `omniwm.md`: settings.toml's modify script, the fork and its update, workspaces and the option layer.
+- `omniwm.md`: settings.luau's modify script, permissions, workspaces and the option layer.
 - `ghostty.md`: no inline comments, reloads.
 - `karabiner.md`: it rewrites its own json.
 - `agents.md`: shared agent instructions, skills, Claude hooks, abyme's config.

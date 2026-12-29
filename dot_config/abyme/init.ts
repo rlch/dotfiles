@@ -61,7 +61,7 @@ warm.setup();
 // OmniWM, by its raw workspace names (operator, 2026-11-03): abyme.app's main window on 3 (⌥1), a
 // pinned repository's window on its own (⌥2 abyme, ⌥3 schools, ⌥4 dotfiles), any other on the first
 // free of 7-10 (⌥5-8). A claimed workspace is labelled with the repository's name in OmniWM's
-// settings.toml, which chezmoi's modify_ script keeps. Tutero's pin goes when its move to the profile
+// settings.luau, which chezmoi's modify_ script keeps. Tutero's pin goes when its move to the profile
 // tutero is done whole (TUTERO_MOVED).
 wm.setup({
   workspace: "3",

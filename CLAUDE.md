@@ -81,7 +81,7 @@ Locked-in choices (don't re-litigate without checking with the user):
 Read the one for a tool before touching it (in `dot_agents/skills/dotfiles/`, deployed to
 `~/.agents/skills/dotfiles/`):
 
-- `omniwm.md`: settings.toml's modify script, the fork, the workspace layout and option layer.
+- `omniwm.md`: settings.luau's modify script, the workspace layout and option layer.
 - `ghostty.md`: no inline comments, reloads.
 - `karabiner.md`: it rewrites its own json.
 - `agents.md`: shared agent instructions and skills, Claude hooks, abyme's config.

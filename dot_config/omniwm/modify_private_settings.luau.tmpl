@@ -1,0 +1,35 @@
+#!/usr/bin/env python3
+"""OmniWM's settings.luau: dot_config/omniwm/.settings.luau (chezmoi skips a dotted source file),
+keeping the live label of workspaces 4-10, which abyme's wm plugin writes as it claims one for a
+repository and puts back when it lets it go."""
+import re
+import sys
+
+base = open("{{ .chezmoi.sourceDir }}/dot_config/omniwm/.settings.luau", encoding="utf-8").read()
+ROW = re.compile(r"^        \{\n(?:            .*\n)*        \},\n", re.M)
+NAME = re.compile(r'^            name = "([4-9]|10)",$', re.M)
+LABEL = re.compile(r'^            displayName = (".*"),$', re.M)
+
+
+def split(text):
+    """The text before the workspaces table, and from it on."""
+    at = text.find("\n    workspaces = {\n")
+    return (text, "") if at < 0 else (text[:at], text[at:])
+
+
+labels = {}
+for row in ROW.findall(split(sys.stdin.read())[1]):
+    name, label = NAME.search(row), LABEL.search(row)
+    if name and label:
+        labels[name.group(1)] = label.group(1)
+
+
+def keep(row):
+    name = NAME.search(row.group(0))
+    if not name or name.group(1) not in labels:
+        return row.group(0)
+    return LABEL.sub(lambda _: f"            displayName = {labels[name.group(1)]},", row.group(0), count=1)
+
+
+head, workspaces = split(base)
+sys.stdout.write(head + ROW.sub(keep, workspaces))

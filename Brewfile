@@ -11,9 +11,9 @@ brew "chezmoi"
 # columns + Dwindle per workspace, built for Tahoe (no ghost-window reaper), and
 # a local IPC socket abyme drives and introspects windows through. It refuses to
 # run beside another tiling WM. Needs Accessibility + Input Monitoring, and
-# "Displays have separate Spaces" on. Config: dot_config/omniwm/.settings.toml.
-# Not a cask since 2026-11-03: the operator's fork (rlch/OmniWM window-reveal, in
-# ~/dev/forks/OmniWM) runs instead, installed by its Scripts/omniwm-fork-install.sh.
+# "Displays have separate Spaces" on. Config: dot_config/omniwm/.settings.luau.
+# The cask again since 2026-12-29: the operator's fork is dropped.
+cask "omniwm"
 
 # === Terminal + multiplexer ===
 cask "ghostty"
