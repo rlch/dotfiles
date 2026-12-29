@@ -64,9 +64,11 @@ export const publish = api({
   }),
   share: fn({
     description:
-      "Exports the document and publishes it at `url`, waiting for the deploy (minutes); answers its slug and URL. The operator's alone: an agent asks them in its chat to run it themselves, after `prepare` gave the URL.",
+      "Exports the document and publishes it at `url`, waiting for the deploy (minutes); answers its slug and URL. The operator's alone: an agent puts it in a ```run block after `prepare` gave the URL, `does` naming the document and the URL.",
     args: z.object({ path, machine, url: z.string().min(1).describe("The URL `prepare` answered, as the operator's card shows it") }),
     operator: true,
+    // A Run block may call it: what it does is what the block shows. An older abyme passes over the word.
+    block: true,
     value: z.object({ slug: z.string(), url: z.string() }),
   }),
   state: store({ description: "Published documents and their jobs, by path.", value: StateSchema }),
