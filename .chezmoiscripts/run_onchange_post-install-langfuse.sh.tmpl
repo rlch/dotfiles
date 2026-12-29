@@ -17,6 +17,7 @@
 # header — rotate by replacing the 1Password item and re-running `chezmoi apply`.
 
 set -euo pipefail
+unset CLAUDE_CONFIG_DIR
 
 {{ if eq .chezmoi.os "darwin" -}}
 LANGFUSE_URL="https://langfuse.tutero.dev"
@@ -64,9 +65,15 @@ TOKEN=$(printf '%s:%s' "$PK" "$SK" | base64 | tr -d '\n')
 
 for dir in "$HOME/.claude" "$HOME"/.claude-*; do
   case "$dir" in *-swap-backup) continue ;; esac
-  [ -f "$dir/.claude.json" ] || continue
-  CLAUDE_CONFIG_DIR="$dir" claude mcp remove -s user langfuse >/dev/null 2>&1 || true
-  if CLAUDE_CONFIG_DIR="$dir" claude mcp add -s user --transport http langfuse "$LANGFUSE_URL/api/public/mcp" \
+  if [ "$dir" = "$HOME/.claude" ]; then
+    [ -f "$HOME/.claude.json" ] || continue
+    cli=(claude)
+  else
+    [ -f "$dir/.claude.json" ] || continue
+    cli=(env CLAUDE_CONFIG_DIR="$dir" claude)
+  fi
+  "${cli[@]}" mcp remove -s user langfuse >/dev/null 2>&1 || true
+  if "${cli[@]}" mcp add -s user --transport http langfuse "$LANGFUSE_URL/api/public/mcp" \
        --header "Authorization: Basic $TOKEN" >/dev/null 2>&1; then
     echo "langfuse: MCP registered in $(basename "$dir")"
   else

@@ -9,6 +9,7 @@
 # it authorized per account by OAuth and lapsed.
 
 set -euo pipefail
+unset CLAUDE_CONFIG_DIR
 
 {{ if eq .chezmoi.os "darwin" -}}
 if ! command -v claude >/dev/null 2>&1; then
@@ -17,9 +18,15 @@ fi
 
 for dir in "$HOME/.claude" "$HOME"/.claude-*; do
   case "$dir" in *-swap-backup) continue ;; esac
-  [ -f "$dir/.claude.json" ] || continue
+  if [ "$dir" = "$HOME/.claude" ]; then
+    [ -f "$HOME/.claude.json" ] || continue
+    cli=(claude)
+  else
+    [ -f "$dir/.claude.json" ] || continue
+    cli=(env CLAUDE_CONFIG_DIR="$dir" claude)
+  fi
   for name in sentry sentry-abyme; do
-    if CLAUDE_CONFIG_DIR="$dir" claude mcp remove -s user "$name" >/dev/null 2>&1; then
+    if "${cli[@]}" mcp remove -s user "$name" >/dev/null 2>&1; then
       echo "sentry-mcp: removed $name from $(basename "$dir")"
     fi
   done
