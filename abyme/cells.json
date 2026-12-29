@@ -5,6 +5,9 @@
     // The code app, which leaves out the title bar and lsp. A line of init.ts (common's theme
     // and vim, layout-panes, load) stands whole in place of code's setup of it.
     "code": {},
+    // The bans on every agent's calls, by id: abyme has none on by itself from 0.2.6, as they are
+    // this machine's rules. An abyme before that has them all on and passes over `bans`.
+    "guard": { "bans": ["stash", "no-verify", "force-push", "kill-by-name", "broad-search", "rm-root", "playwright-all"] },
     // Hetzner servers for node pools: its token is the login Keychain item abyme-hetzner, account
     // HCLOUD_TOKEN (the node-pools team, operator: "Yes, the team handles the token and the setup").
     "hetzner": { "sshKey": "rjm-macbook-pro" },
