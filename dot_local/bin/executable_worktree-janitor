@@ -42,9 +42,11 @@
 # cell caps those and deletes them through its paced drainer, the one owner of
 # that job (mac-overload, 2026-11-23).
 #
-# A cargo target is found by what cargo writes into every one: CACHEDIR.TAG and
-# .rustc_info.json. Nothing is touched while a process has its cwd inside the
-# checkout, or holds the target's build lock.
+# A cargo target is found by the .rustc_info.json cargo writes into every one
+# (CACHEDIR.TAG is missing in one that a script made: 530 GB unseen, 2026-12-31).
+# Nothing is touched while a process has its cwd inside the checkout, or holds the
+# target's build lock, nor a target with a file `.keep` in it younger than 3 days:
+# `touch <target>/.keep` holds a warm build for a run to come.
 #
 # Leaked processes get the same treatment, first (2026-10-01: load ~37 from an
 # iOS Simulator booted 14 h, four orphaned `yes` loops at 80% CPU for 16 h, and
@@ -98,6 +100,11 @@ ABYME_WORKTREES="$HOME/.local/share/abyme/worktrees"
 IFS=: read -ra LAND_CHECKOUTS <<<"${JANITOR_LAND_CHECKOUTS:-$HOME/.local/state/abyme/land:$HOME/.local/state/abyme/warm:$HOME/.local/share/abyme/land}"
 is_land() { local r; for r in "${LAND_CHECKOUTS[@]}"; do [[ "$1" == "$r"/* ]] && return 0; done; return 1; }
 ROOTS=("$ABYME_WORKTREES" "$HOME/.herdr/worktrees" "$HOME/dev" "/private/tmp/claude-$(id -u)")
+# Where agents put clones and worktrees of their own: build output alone goes there, never a checkout. Unwatched, two
+# test clones held 530 GB of target/ in ~/.cache (2026-12-31).
+BUILD_ROOTS=("$HOME/.cache" "$HOME/.paseo/worktrees")
+# Not in them: abyme's own builds and stores, whose owners clear them, and what is no checkout and slow to walk.
+BUILD_KEEP=("$HOME/.cache/abyme" "$HOME/.cache/abyme-builds" "$HOME/.cache/abyme-browser" "$HOME/.cache/abyme-heavy" "$HOME/.cache/builds-tk" "$HOME/.cache/uv" "$HOME/.cache/huggingface")
 
 free_gb() { df -g /System/Volumes/Data | awk 'NR == 2 { print $4 }'; }
 log() { echo "$(date '+%F %T') worktree-janitor: $*"; }
@@ -280,7 +287,7 @@ targets() {
   while IFS=$'\t' read -r _ wt _; do
     [[ "$wt" == "$ABYME_WORKTREES"/* ]] && continue
     [[ -d "$wt" ]] && find "$wt" -maxdepth 3 \( -name node_modules -o -name .git -o -name incremental \
-      -o -name deps -o -name .fingerprint \) -prune -o -name CACHEDIR.TAG -print 2>/dev/null
+      -o -name deps -o -name .fingerprint \) -prune -o -name .rustc_info.json -print 2>/dev/null
   done <<<"$worktree_list"
   for root in "${ROOTS[@]}"; do
     [[ -d "$root" && "$root" != "$ABYME_WORKTREES" ]] || continue
@@ -288,13 +295,20 @@ targets() {
     # of an 18-minute scan of ~/dev (2026-09-30).
     find "$root" -maxdepth 7 \( -path "$HOME/dev/refs" -o -path "$HOME/dev/forks" \
       -o -name node_modules -o -name .git -o -name incremental -o -name deps -o -name .fingerprint \) -prune \
-      -o -name CACHEDIR.TAG -print 2>/dev/null
+      -o -name .rustc_info.json -print 2>/dev/null
+  done
+  keep=(); for t in "${BUILD_KEEP[@]}"; do keep+=(-path "$t" -o); done
+  for root in "${BUILD_ROOTS[@]}"; do
+    [[ -d "$root" ]] || continue
+    find "$root" -maxdepth 7 \( "${keep[@]}" -name node_modules -o -name .git -o -name incremental -o -name deps -o -name .fingerprint \) -prune \
+      -o -name .rustc_info.json -print 2>/dev/null
   done
   } | sort -u | while IFS= read -r tag; do
     t=$(dirname "$tag")
     is_land "$t" && continue
     [[ "$t" == "$ABYME_WORKTREES"/* ]] && continue
-    [[ -f "$t/.rustc_info.json" ]] && echo "$(idle_hours "$t") $t"
+    [[ -n "$(find "$t/.keep" -mtime -3 2>/dev/null)" ]] && continue
+    echo "$(idle_hours "$t") $t"
   done | sort -rn # oldest first
 }
 
