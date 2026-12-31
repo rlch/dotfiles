@@ -48,6 +48,10 @@
 # target's build lock, nor a target with a file `.keep` in it younger than 3 days:
 # `touch <target>/.keep` holds a warm build for a run to come.
 #
+# Test runs that were stopped leave their folder in the system's temporary folder: 70 GB in two days, 4,500 of them
+# (2026-12-31; macOS clears them after three). One with a name as mkdtemp makes it goes after TEMP hours, when
+# nothing has it open and nothing in its top three levels was written since.
+#
 # Leaked processes get the same treatment, first (2026-10-01: load ~37 from an
 # iOS Simulator booted 14 h, four orphaned `yes` loops at 80% CPU for 16 h, and
 # days-old wrangler/workerd, vite, headless Chromium, http.server, log
@@ -85,6 +89,8 @@ REAP_MATCH=${JANITOR_REAP_MATCH:-}  # regex a reaped command must also match (na
 PRUNE_H=${JANITOR_PRUNE_HOURS:-6}
 CLEAN_H=${JANITOR_CLEAN_HOURS:-12}
 LANDED_H=${JANITOR_LANDED_HOURS:-24}
+TEMP_H=${JANITOR_TEMP_HOURS:-24}
+TEMP_DIR=${JANITOR_TEMP_DIR:-$(getconf DARWIN_USER_TEMP_DIR)}
 FLOOR_GB=${JANITOR_FLOOR_GB:-200}
 GOAL_GB=${JANITOR_GOAL_GB:-$((FLOOR_GB + 50))}
 # The free GB a pressure pass that freed nothing left: none is run again while free stays at or above it.
@@ -327,6 +333,24 @@ sweep() { # $1 = prune hours, $2 = clean hours, $3 = stop once free >= this (0 =
   done < <(targets)
 }
 
+# The folders stopped test runs left: `<name>-Ab3dEf`, `<name>.Ab3dEf` or `.tmpAb3dEf`, the random part with a capital or
+# a digit in it, so that a folder somebody named is never one. Apple's own (`com.…`) are none either.
+sweep_temp() {
+  local dir d name open n=0
+  dir=$(cd "$TEMP_DIR" 2>/dev/null && pwd -P) || return 0
+  open=$(lsof -u "$UID_" -Fn 2>/dev/null | sed -n "s|^n$dir/||p" | cut -d/ -f1 | sort -u || true)
+  while IFS= read -r d; do
+    name=${d##*/}
+    [[ "$name" =~ ^(\.tmp|[a-z][a-z0-9-]*[-.])([A-Za-z0-9]{6,10})$ && "${BASH_REMATCH[2]}" =~ [A-Z0-9] ]] || continue
+    [[ "$name" == com.* ]] && continue
+    grep -qxF -- "$name" <<<"$open" && continue
+    [[ -z "$(find "$d" -maxdepth 3 -mmin "-$((TEMP_H * 60))" -print -quit 2>/dev/null)" ]] || continue
+    n=$((n + 1))
+    if $dry; then log "would delete $d"; else rm -rf -- "$d" || log "could not delete $d"; fi
+  done < <(find "$dir" -mindepth 1 -maxdepth 1 -type d -user "$UID_" -mmin "+$((TEMP_H * 60))" 2>/dev/null)
+  (( n == 0 )) || act "delete $n folders of stopped test runs in $dir (idle ${TEMP_H} h)"
+}
+
 # Remove one worktree and its branch, and first the abyme agents recorded in it:
 # `agents remove` refuses one that is working, ends what was placed there, and
 # removes a worktree its start made. Addressed through the common git dir, not
@@ -404,6 +428,7 @@ $reap_only && exit 0
 busy_cwds=$(lsof -a -d cwd -Fn 2>/dev/null | sed -n 's/^n//p' | sort -u || true)
 worktree_list=$(all_worktrees)
 before=$(free_gb)
+sweep_temp
 $remove_landed && remove_landed_worktrees
 sweep "$PRUNE_H" "$CLEAN_H" 0
 now_gb=$(free_gb)
