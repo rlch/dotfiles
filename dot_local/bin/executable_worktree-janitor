@@ -67,6 +67,9 @@
 # names, as the process or as any of its children. Reaping first frees the
 # checkouts those orphans sat in for the disk passes.
 #
+# `touch ~/.local/state/worktree-janitor/hold` keeps the hourly run away for two hours, while something on this Mac is
+# measured (2027-01-01).
+#
 # Run hourly by com.rjm.worktree-janitor; by hand: `worktree-janitor -n`
 # (or --dry-run) lists without deleting or killing; --reap-only runs only the
 # process and simulator passes.
@@ -111,6 +114,8 @@ ROOTS=("$ABYME_WORKTREES" "$HOME/.herdr/worktrees" "$HOME/dev" "/private/tmp/cla
 BUILD_ROOTS=("$HOME/.cache" "$HOME/.paseo/worktrees")
 # Not in them: abyme's own builds and stores, whose owners clear them, and what is no checkout and slow to walk.
 BUILD_KEEP=("$HOME/.cache/abyme" "$HOME/.cache/abyme-builds" "$HOME/.cache/abyme-browser" "$HOME/.cache/abyme-heavy" "$HOME/.cache/builds-tk" "$HOME/.cache/uv" "$HOME/.cache/huggingface")
+
+HOLD=${JANITOR_STATE:-$HOME/.local/state/worktree-janitor}/hold
 
 free_gb() { df -g /System/Volumes/Data | awk 'NR == 2 { print $4 }'; }
 log() { echo "$(date '+%F %T') worktree-janitor: $*"; }
@@ -420,6 +425,7 @@ remove_landed_worktrees() {
   done
 }
 
+if ! $dry && [[ -n "$(find "$HOLD" -mmin -120 2>/dev/null)" ]]; then log "held for two hours by $HOLD"; exit 0; fi
 reap_orphans
 shutdown_idle_simulators
 $reap_only && exit 0
