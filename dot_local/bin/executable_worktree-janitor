@@ -110,8 +110,8 @@ IFS=: read -ra LAND_CHECKOUTS <<<"${JANITOR_LAND_CHECKOUTS:-$HOME/.local/state/a
 is_land() { local r; for r in "${LAND_CHECKOUTS[@]}"; do [[ "$1" == "$r"/* ]] && return 0; done; return 1; }
 ROOTS=("$ABYME_WORKTREES" "$HOME/.herdr/worktrees" "$HOME/dev" "/private/tmp/claude-$(id -u)")
 # Where agents put clones and worktrees of their own: build output alone goes there, never a checkout. Unwatched, two
-# test clones held 530 GB of target/ in ~/.cache (2026-12-31).
-BUILD_ROOTS=("$HOME/.cache" "$HOME/.paseo/worktrees")
+# test clones held 530 GB of target/ in ~/.cache (2026-12-31), and clones in /private/tmp most of 145 GB (2027-01-01).
+BUILD_ROOTS=("$HOME/.cache" "$HOME/.paseo/worktrees" "/private/tmp")
 # Not in them: abyme's own builds and stores, whose owners clear them, and what is no checkout and slow to walk.
 BUILD_KEEP=("$HOME/.cache/abyme" "$HOME/.cache/abyme-builds" "$HOME/.cache/abyme-browser" "$HOME/.cache/abyme-heavy" "$HOME/.cache/builds-tk" "$HOME/.cache/uv" "$HOME/.cache/huggingface")
 
