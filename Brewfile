@@ -66,7 +66,6 @@ brew "ocrmypdf"    # OCR scanned evidence so it's searchable and greppable
 brew "dust"        # du, but tree-shaped
 brew "dua-cli"     # sizes whole trees in parallel, where du takes many minutes
 brew "mole"        # `mo clean`: caches, logs and leftovers of apps, with a preview
-brew "rclone"      # Google Drive from the shell: `rclone ls gdrive:` (the Drive app's folder hangs)
 brew "procs"       # ps, but readable
 
 # Mount remote SSH hosts as local folders.
