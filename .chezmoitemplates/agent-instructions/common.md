@@ -55,9 +55,10 @@ Be blunt and short. Jargon and bloat are the failure mode, not terseness.
   period. Rebase, never merge. PRs are squash-merged; the title is the commit.
 - **`git push` needs no approval, from anywhere** (operator, 2026-09-30); never a
   branch nobody asked for. Force-push only a personal branch.
-- **Finished means landed; tests are opt-in** (operator, 2026-11-05): land with
-  `abyme call land add` (the `land` skill), no gate or suite first; run a specific
-  test only when you judge it worth it. Scheduled full runs on the check node, off
+- **Finished means landed; tests are opt-in** (operator, 2026-11-05): follow the
+  repository's landing instructions. For abyme, read `abyme-check` and use
+  `scripts/to-main`. No gate or suite first. Run a specific test only when
+  you judge it worth it. Scheduled full runs on the check node, off
   the laptop, are allowed (operator, 2026-11-10).
 - Parallel edit agents get isolated worktrees, made with `abyme call git addWorktree
   dir=<repo> branch=<branch> folder=~/.local/share/abyme/worktrees` (abyme's, with a
